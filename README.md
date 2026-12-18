@@ -2,7 +2,7 @@
 
 A web application for **Al Daza Perfumes** (الدزة للعطور والبخور), a Bahraini business that blends its own perfumes and bakhoor and sells them through Instagram, WhatsApp and online.
 
-Built for IT7405 by Fahad Mubarak Alghenaim (202402283) with **Django 5.2 LTS**, **MongoDB** (via the official `django-mongodb-backend`) and **Bootstrap 5.3**.
+Built by Fahad Mubarak Alghenaim (202402283) with **Django 5.2 LTS**, **MongoDB** (via the official `django-mongodb-backend`) and **Bootstrap 5.3**. for IT7405.
 
 ## Functionalities
 
