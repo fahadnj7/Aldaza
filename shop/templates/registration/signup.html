@@ -1,0 +1,16 @@
+{% extends "shop/base.html" %}
+{% block title %}Create account | Al Daza Perfumes{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-sm-10 col-md-8 col-lg-6">
+  <div class="panel p-4 p-md-5">
+    <h1 class="h3 mb-1">Create your account</h1>
+    <p class="text-muted mb-4">You need an account to order online. You can also order by Instagram or WhatsApp.</p>
+    <form method="post" novalidate>{% csrf_token %}
+      {% include "shop/_form_errors.html" %}
+      {% for field in form %}{% include "shop/_field.html" %}{% endfor %}
+      <button class="btn btn-gold w-100" type="submit">Create account</button>
+    </form>
+    <p class="mt-4 mb-0 small">Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+  </div>
+</div></div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "shop/base.html" %}
+{% block title %}Your bag | Al Daza Perfumes{% endblock %}
+{% block content %}
+<h1 class="page-title">Your bag</h1>
+{% if lines %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <ul class="list-unstyled bag-list">
+      {% for p, v, qty, sub in lines %}
+      <li class="bag-line">
+        <img src="{{ p.image_url }}" alt="" class="bag-thumb">
+        <div class="flex-grow-1">
+          <a class="fw-semibold" href="{% url 'product_detail' p.slug %}">{{ p.name }}</a> <span class="ar-inline" lang="ar">{{ p.name_ar }}</span>
+          <div class="small text-muted">{{ v.display }} · {{ v.price|floatformat:3 }} BHD each{% if qty > v.stock %} · <span class="text-danger">only {{ v.stock }} left</span>{% endif %}</div>
+        </div>
+        <form method="post" action="{% url 'cart_update' v.sku %}" class="d-flex align-items-center gap-1">{% csrf_token %}
+          <label class="visually-hidden" for="q-{{ v.sku }}">Quantity of {{ p.name }}</label>
+          <input class="form-control form-control-sm qty-input" id="q-{{ v.sku }}" type="number" name="qty" value="{{ qty }}" min="0" max="20">
+          <button class="btn btn-sm btn-outline-dark" type="submit">Update</button>
+        </form>
+        <span class="money bag-sub">{{ sub|floatformat:3 }}</span>
+        <form method="post" action="{% url 'cart_update' v.sku %}">{% csrf_token %}<input type="hidden" name="qty" value="0"><button class="btn btn-sm btn-link text-danger" type="submit" aria-label="Remove {{ p.name }}"><i class="bi bi-x-lg" aria-hidden="true"></i></button></form>
+      </li>
+      {% endfor %}
+    </ul>
+    <a href="{% url 'catalogue' %}"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Keep shopping</a>
+  </div>
+  <div class="col-lg-4">
+    <div class="summary-box">
+      <dl class="summary">
+        <div><dt>Items</dt><dd class="money">{{ items_total|floatformat:3 }} BHD</dd></div>
+        <div><dt>Delivery</dt><dd class="money">{% if fee %}{{ fee|floatformat:3 }} BHD{% else %}Free{% endif %}</dd></div>
+      </dl>
+      {% if fee %}<p class="small text-muted">Free delivery from {{ free_from|floatformat:0 }} BHD. Pick-up is always free.</p>{% endif %}
+      <a class="btn btn-gold w-100" href="{% url 'checkout' %}">{% if user.is_authenticated %}Checkout{% else %}Log in to checkout{% endif %}</a>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="empty-state"><i class="bi bi-bag" aria-hidden="true"></i><p>Your bag is empty.</p><a class="btn btn-gold" href="{% url 'catalogue' %}">Shop the collection</a></div>
+{% endif %}
+{% endblock %}

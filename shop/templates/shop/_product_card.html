@@ -1,0 +1,9 @@
+<article class="p-card h-100">
+  <div class="p-img"><img src="{{ p.image_url }}" alt="{{ p.name }} bottle" loading="lazy">
+    {% if p.sold_out %}<span class="p-flag">Sold out</span>{% endif %}</div>
+  <div class="p-body">
+    <h3 class="p-ar" lang="ar"><a class="stretched-link" href="{% url 'product_detail' p.slug %}">{{ p.name_ar }}</a></h3>
+    <p class="p-en">{{ p.name }} <span>· {{ p.get_category_display }}</span></p>
+    <p class="p-price">{% if p.variants|length > 1 %}From {% endif %}{{ p.price_from|floatformat:3 }} <span>BHD</span></p>
+  </div>
+</article>

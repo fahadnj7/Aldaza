@@ -1,0 +1,44 @@
+{% extends "shop/base.html" %}
+{% load static %}
+{% block title %}Al Daza Perfumes | الدزة للعطور والبخور{% endblock %}
+{% block content %}
+<section class="hero mb-5">
+  <div class="row g-0 align-items-stretch">
+    <div class="col-lg-6 hero-copy">
+      <img src="{% static 'shop/img/logo-gold.png' %}" alt="Al Daza logo" class="hero-logo">
+      <p class="eyebrow">Perfumes &amp; bakhoor · Bahrain</p>
+      <h1 class="display-title">Blended by hand,<br>poured in small batches.</h1>
+      <p class="lead-text">Oud, saffron, rose and musk, made into perfumes, all-over sprays and bakhoor. Order here, or message us on Instagram or WhatsApp.</p>
+      <div class="d-flex flex-wrap gap-2 mt-4">
+        <a class="btn btn-gold btn-lg" href="{% url 'catalogue' %}">Shop the collection</a>
+        <a class="btn btn-outline-cream btn-lg" href="https://wa.me/{{ whatsapp }}" rel="noopener"><i class="bi bi-whatsapp me-1" aria-hidden="true"></i>WhatsApp us</a>
+      </div>
+    </div>
+    <div class="col-lg-6 hero-img"><img src="{% static 'shop/img/products/lifestyle-zain.jpg' %}" alt="Al Zain perfume and room spray in ribbed black bottles"></div>
+  </div>
+</section>
+
+<section class="mb-5" aria-labelledby="feat-title">
+  <div class="d-flex justify-content-between align-items-end mb-3">
+    <h2 id="feat-title" class="section-title mb-0">Signature scents</h2>
+    <a href="{% url 'catalogue' %}" class="small">See all</a>
+  </div>
+  <div class="row g-3 g-md-4">
+    {% for p in featured %}<div class="col-6 col-lg-3">{% include "shop/_product_card.html" %}</div>{% endfor %}
+  </div>
+</section>
+
+<section class="mb-5" aria-labelledby="cat-title">
+  <h2 id="cat-title" class="section-title">Browse</h2>
+  <div class="d-flex flex-wrap gap-2">
+    {% for key, label, n in categories %}<a class="cat-chip" href="{% url 'catalogue' %}?category={{ key }}">{{ label }} <span>{{ n }}</span></a>{% endfor %}
+    <a class="cat-chip" href="{% url 'catalogue' %}?note=oud">Everything with oud</a>
+  </div>
+</section>
+
+<section class="promise row g-0" aria-label="How ordering works">
+  <div class="col-md-4 promise-item"><i class="bi bi-bag-check" aria-hidden="true"></i><h3 class="h6">Order online or by DM</h3><p>Every order, wherever it comes from, goes into one list. Nothing gets lost in a chat.</p></div>
+  <div class="col-md-4 promise-item"><i class="bi bi-truck" aria-hidden="true"></i><h3 class="h6">Delivered across Bahrain</h3><p>1 BHD delivery, free from 30 BHD. Or pick up. Pay cash on delivery or BenefitPay.</p></div>
+  <div class="col-md-4 promise-item"><i class="bi bi-droplet-half" aria-hidden="true"></i><h3 class="h6">Made in small batches</h3><p>Every batch is recorded, so what's in stock is what's on the shelf.</p></div>
+</section>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "shop/base.html" %}
+{% block title %}{{ product.name }} {{ product.name_ar }} | Al Daza Perfumes{% endblock %}
+{% block breadcrumb %}
+<nav aria-label="breadcrumb" class="mb-3"><ol class="breadcrumb small">
+  <li class="breadcrumb-item"><a href="{% url 'catalogue' %}">Shop</a></li>
+  <li class="breadcrumb-item"><a href="{% url 'catalogue' %}?category={{ product.category }}">{{ product.get_category_display }}</a></li>
+  <li class="breadcrumb-item active" aria-current="page">{{ product.name }}</li>
+</ol></nav>
+{% endblock %}
+{% block content %}
+<div class="row g-4 g-lg-5">
+  <div class="col-md-6"><div class="pd-img"><img src="{{ product.image_url }}" alt="{{ product.name }}"></div></div>
+  <div class="col-md-6">
+    <h1 class="pd-ar" lang="ar">{{ product.name_ar }}</h1>
+    <p class="pd-en">{{ product.name }} <span>· {{ product.get_category_display }}</span></p>
+    {% if user.is_staff %}<p><a class="btn btn-sm btn-outline-dark" href="{% url 'studio_product_edit' product.pk %}">Edit in Studio</a>{% if not product.is_active %} <span class="badge status status-cancelled">Hidden from shop</span>{% endif %}</p>{% endif %}
+    {% if product.description %}<p class="lead-text">{{ product.description }}</p>{% endif %}
+
+    <form method="post" action="{% url 'cart_add' %}" class="buy-box mt-4">
+      {% csrf_token %}
+      <fieldset>
+        <legend class="form-label fs-6">Size</legend>
+        <div class="d-flex flex-wrap gap-2">
+          {% for v in product.variants %}
+          <label class="size-opt {% if v.sold_out %}is-out{% endif %}">
+            <input type="radio" name="sku" value="{{ v.sku }}" {% if v.sold_out %}disabled{% elif forloop.first or product.variants|length == 1 %}checked{% endif %}>
+            <span class="size-name">{{ v.display }}</span>
+            <span class="size-price">{{ v.price|floatformat:3 }} BHD</span>
+            <span class="size-stock">{% if v.sold_out %}Sold out{% elif v.is_low %}Only {{ v.stock }} left{% else %}In stock{% endif %}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <div class="d-flex align-items-end gap-2 mt-3">
+        <div><label class="form-label small" for="qty">Qty</label><input class="form-control qty-input" type="number" id="qty" name="qty" value="1" min="1" max="20"></div>
+        <button class="btn btn-gold flex-grow-1" type="submit" {% if product.sold_out %}disabled{% endif %}><i class="bi bi-bag-plus me-1" aria-hidden="true"></i>{% if product.sold_out %}Sold out{% else %}Add to bag{% endif %}</button>
+      </div>
+      {% if product.sold_out %}<p class="small mt-2 mb-0">Sold out right now. <a href="https://wa.me/{{ whatsapp }}?text={{ product.name|urlencode }}" rel="noopener">Message us</a> to hear when the next batch is ready.</p>{% endif %}
+    </form>
+
+    {% if product.has_notes %}
+    <section class="mt-4" aria-labelledby="notes-title">
+      <h2 id="notes-title" class="section-title">Notes</h2>
+      <dl class="notes">
+        {% if product.top_notes %}<div><dt>Top</dt><dd>{% for n in product.top_notes %}<a class="note" href="{% url 'catalogue' %}?note={{ n|lower }}">{{ n }}</a>{% endfor %}</dd></div>{% endif %}
+        {% if product.heart_notes %}<div><dt>Heart</dt><dd>{% for n in product.heart_notes %}<a class="note" href="{% url 'catalogue' %}?note={{ n|lower }}">{{ n }}</a>{% endfor %}</dd></div>{% endif %}
+        {% if product.base_notes %}<div><dt>Base</dt><dd>{% for n in product.base_notes %}<a class="note" href="{% url 'catalogue' %}?note={{ n|lower }}">{{ n }}</a>{% endfor %}</dd></div>{% endif %}
+      </dl>
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% if related %}
+<section class="mt-5" aria-labelledby="rel-title">
+  <h2 id="rel-title" class="section-title">Shares notes with</h2>
+  <div class="row g-3 g-md-4">{% for p in related %}<div class="col-6 col-lg-3">{% include "shop/_product_card.html" %}</div>{% endfor %}</div>
+</section>
+{% endif %}
+{% endblock %}

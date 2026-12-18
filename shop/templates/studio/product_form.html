@@ -1,0 +1,73 @@
+{% extends "shop/base.html" %}
+{% block title %}{% if is_edit %}Edit {{ product.name }}{% else %}Add product{% endif %} | Al Daza Studio{% endblock %}
+{% block breadcrumb %}<nav aria-label="breadcrumb" class="mb-3"><ol class="breadcrumb small"><li class="breadcrumb-item"><a href="{% url 'studio_products' %}">Products</a></li><li class="breadcrumb-item active" aria-current="page">{% if is_edit %}{{ product.name }}{% else %}Add product{% endif %}</li></ol></nav>{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+  <h1 class="page-title mb-0">{% if is_edit %}{{ product.name }} <span class="ar-inline fs-3" lang="ar">{{ product.name_ar }}</span>{% else %}Add a product{% endif %}</h1>
+  {% if is_edit %}<div class="d-flex gap-2"><a class="btn btn-outline-dark" href="{% url 'product_detail' product.slug %}">View in shop</a><a class="btn btn-outline-danger" href="{% url 'studio_product_delete' product.pk %}">Delete</a></div>{% endif %}
+</div>
+<form method="post" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+  {% include "shop/_form_errors.html" %}
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="panel p-4 mb-4">
+        <h2 class="form-section">The scent</h2>
+        <div class="row">
+          <div class="col-md-6">{% include "shop/_field.html" with field=form.name %}</div>
+          <div class="col-md-6">{% include "shop/_field.html" with field=form.name_ar %}</div>
+          <div class="col-md-6">{% include "shop/_field.html" with field=form.slug %}</div>
+          <div class="col-md-6">{% include "shop/_field.html" with field=form.category %}</div>
+        </div>
+        {% include "shop/_field.html" with field=form.description %}
+        <div class="row">
+          <div class="col-md-4">{% include "shop/_field.html" with field=form.top_notes %}</div>
+          <div class="col-md-4">{% include "shop/_field.html" with field=form.heart_notes %}</div>
+          <div class="col-md-4">{% include "shop/_field.html" with field=form.base_notes %}</div>
+        </div>
+      </div>
+
+      <div class="panel p-4 mb-4">
+        <h2 class="form-section">Sizes, prices and stock</h2>
+        {{ variants.management_form }}
+        {% if variants.non_form_errors %}<div class="alert alert-danger">{{ variants.non_form_errors.0 }}</div>{% endif %}
+        <div class="table-responsive">
+        <table class="table table-sm align-middle formset-table">
+          <thead><tr><th>SKU</th><th>Size</th><th>Unit</th><th>Label</th><th>Price (BHD)</th><th>Stock</th><th>Alert at</th><th><span class="visually-hidden">Remove</span></th></tr></thead>
+          <tbody>{% for f in variants %}<tr>
+            {% for field in f %}{% if field.name != "DELETE" %}<td>{{ field }}{% if field.errors %}<div class="invalid-feedback d-block">{{ field.errors.0 }}</div>{% endif %}</td>{% endif %}{% endfor %}
+            <td class="text-center">{% if f.DELETE %}<label class="small">{{ f.DELETE }} Remove</label>{% endif %}</td>
+          </tr>{% endfor %}</tbody>
+        </table>
+        </div>
+        <p class="small text-muted mb-0">Fill the empty row to add a size. Stock is normally changed by orders and batches; edit it here only after a stock count.</p>
+      </div>
+
+      <div class="panel p-4">
+        <h2 class="form-section">Recipe <span class="small text-muted fw-normal">per 100 ml (or 100 g) of finished product</span></h2>
+        {{ recipe.management_form }}
+        {% for f in recipe %}<div class="row g-2 align-items-end mb-2">
+          <div class="col-7">{% if forloop.first %}<label class="form-label small" for="{{ f.material.id_for_label }}">Material</label>{% endif %}{{ f.material }}</div>
+          <div class="col-3">{% if forloop.first %}<label class="form-label small" for="{{ f.amount.id_for_label }}">Amount</label>{% endif %}{{ f.amount }}</div>
+          <div class="col-2">{% if f.DELETE and f.initial %}<label class="small">{{ f.DELETE }} Remove</label>{% endif %}</div>
+        </div>{% endfor %}
+        <p class="small text-muted mb-0">The production page uses this to work out how much of each material a batch needs.</p>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="panel p-4 mb-4">
+        <h2 class="form-section">Photo</h2>
+        {% if product.pk %}<img src="{{ product.image_url }}" alt="Current photo of {{ product.name }}" class="img-fluid rounded mb-3 form-photo">{% endif %}
+        {% include "shop/_field.html" with field=form.photo %}
+      </div>
+      <div class="panel p-4">
+        <h2 class="form-section">In the shop</h2>
+        {% include "shop/_field.html" with field=form.is_active %}
+        {% include "shop/_field.html" with field=form.featured %}
+        <button class="btn btn-gold w-100" type="submit">{% if is_edit %}Save changes{% else %}Add product{% endif %}</button>
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}

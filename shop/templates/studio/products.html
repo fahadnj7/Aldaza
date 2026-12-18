@@ -1,0 +1,24 @@
+{% extends "shop/base.html" %}
+{% block title %}Products | Al Daza Studio{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+  <div><h1 class="page-title mb-1">Products &amp; stock</h1><p class="text-muted mb-0">Stock goes down with each order and up with each batch.</p></div>
+  <a class="btn btn-dark" href="{% url 'studio_product_new' %}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add product</a>
+</div>
+<div class="table-responsive panel">
+  <table class="table table-hover align-middle mb-0">
+    <thead><tr><th scope="col" style="width:64px"><span class="visually-hidden">Photo</span></th><th scope="col">Product</th><th scope="col">Category</th><th scope="col">Sizes · price · stock</th><th scope="col">Recipe</th><th scope="col">Shop</th></tr></thead>
+    <tbody>{% for p in products %}
+      <tr>
+        <td><img src="{{ p.image_url }}" alt="" class="row-thumb"></td>
+        <td><a class="fw-semibold" href="{% url 'studio_product_edit' p.pk %}">{{ p.name }}</a> <span class="ar-inline" lang="ar">{{ p.name_ar }}</span></td>
+        <td class="small">{{ p.get_category_display }}</td>
+        <td>{% for v in p.variants %}<div class="small d-flex gap-2 align-items-center"><span class="mono">{{ v.display }}</span><span class="money">{{ v.price|floatformat:3 }}</span>
+          {% if v.sold_out %}<span class="badge status status-cancelled">Sold out</span>{% elif v.is_low %}<span class="badge status status-low">{{ v.stock }} left</span>{% else %}<span class="badge status status-ok">{{ v.stock }} in stock</span>{% endif %}</div>{% endfor %}</td>
+        <td class="small">{% if p.recipe %}{{ p.recipe|length }} materials{% else %}<span class="text-danger">None yet</span>{% endif %}</td>
+        <td>{% if p.is_active %}<span class="badge status status-ok">Visible</span>{% else %}<span class="badge status status-cancelled">Hidden</span>{% endif %}</td>
+      </tr>
+    {% endfor %}</tbody>
+  </table>
+</div>
+{% endblock %}

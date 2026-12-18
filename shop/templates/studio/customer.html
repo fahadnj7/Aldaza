@@ -1,0 +1,21 @@
+{% extends "shop/base.html" %}
+{% block title %}Customer lookup | Al Daza Studio{% endblock %}
+{% block content %}
+<h1 class="page-title">Customer lookup</h1>
+<form method="get" class="d-flex flex-wrap gap-2 mb-4" role="search">
+  <label class="visually-hidden" for="ph2">Phone number</label>
+  <input class="form-control w-auto" id="ph2" name="phone" value="{{ phone }}" placeholder="Phone number" inputmode="tel">
+  <button class="btn btn-dark" type="submit">Find</button>
+</form>
+{% if error %}<div class="alert alert-danger">{{ error }}</div>
+{% elif phone and not orders %}<div class="empty-state"><p class="mb-2">No orders from {{ phone }} yet.</p><a class="btn btn-gold" href="{% url 'studio_order_new' %}?phone={{ phone }}">Log their first order</a></div>
+{% elif orders %}
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="stat h-100"><p class="stat-label">Customer</p><p class="stat-value fs-5">{{ customer.name }}</p><p class="small mb-0 mono">{{ customer.phone }}{% if customer.area %} · {{ customer.area }}{% endif %}</p></div></div>
+  <div class="col-6 col-md-4"><div class="stat h-100"><p class="stat-label">Orders · spent</p><p class="stat-value">{{ orders|length }} · {{ spent|floatformat:3 }} <span>BHD</span></p></div></div>
+  <div class="col-6 col-md-4"><div class="stat h-100 {% if owed %}stat-alert{% endif %}"><p class="stat-label">Owes</p><p class="stat-value">{{ owed|floatformat:3 }} <span>BHD</span></p></div></div>
+</div>
+<div class="d-flex justify-content-between align-items-center mb-2"><h2 class="section-title mb-0">Orders, newest first</h2><a class="btn btn-sm btn-gold" href="{% url 'studio_order_new' %}?phone={{ customer.phone }}">New order for them</a></div>
+{% include "studio/_order_rows.html" with rows=orders %}
+{% endif %}
+{% endblock %}

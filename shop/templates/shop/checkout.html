@@ -1,0 +1,45 @@
+{% extends "shop/base.html" %}
+{% block title %}Checkout | Al Daza Perfumes{% endblock %}
+{% block content %}
+<h1 class="page-title">Checkout</h1>
+<div class="row g-4">
+  <div class="col-lg-7">
+    <form method="post" novalidate class="panel p-4" id="checkout">
+      {% csrf_token %}
+      {% include "shop/_form_errors.html" %}
+      <div class="row">
+        <div class="col-md-6">{% include "shop/_field.html" with field=form.name %}</div>
+        <div class="col-md-6">{% include "shop/_field.html" with field=form.phone %}</div>
+      </div>
+      {% include "shop/_field.html" with field=form.fulfilment %}
+      <div class="row" id="address-fields">
+        <div class="col-md-5">{% include "shop/_field.html" with field=form.area %}</div>
+        <div class="col-md-7">{% include "shop/_field.html" with field=form.address %}</div>
+      </div>
+      {% include "shop/_field.html" with field=form.payment_method %}
+      {% include "shop/_field.html" with field=form.notes %}
+      <button class="btn btn-gold w-100" type="submit">Place order</button>
+      <p class="small text-muted mt-2 mb-0">We confirm every order on WhatsApp. For BenefitPay we'll send the payment details there.</p>
+    </form>
+  </div>
+  <div class="col-lg-5">
+    <div class="summary-box">
+      <h2 class="section-title">Your order</h2>
+      <ul class="list-unstyled mb-3">{% for p, v, qty, sub in lines %}<li class="d-flex justify-content-between gap-2 py-1"><span>{{ qty }} × {{ p.name }} <span class="text-muted small">{{ v.display }}</span></span><span class="money">{{ sub|floatformat:3 }}</span></li>{% endfor %}</ul>
+      <dl class="summary">
+        <div><dt>Items</dt><dd class="money">{{ items_total|floatformat:3 }} BHD</dd></div>
+        <div><dt>Delivery</dt><dd class="small">{{ fee|floatformat:3 }} BHD, free from {{ free_from|floatformat:0 }} BHD or for pick-up</dd></div>
+      </dl>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  // Hide the address fields when the customer picks up.
+  const radios = document.querySelectorAll('input[name="fulfilment"]');
+  const box = document.getElementById('address-fields');
+  const sync = () => { box.hidden = document.querySelector('input[name="fulfilment"]:checked')?.value === 'pickup'; };
+  radios.forEach(r => r.addEventListener('change', sync)); sync();
+</script>
+{% endblock %}

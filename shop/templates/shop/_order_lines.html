@@ -1,0 +1,13 @@
+<div class="table-responsive panel">
+  <table class="table align-middle mb-0">
+    <caption class="px-3">Prices as on the day of the order</caption>
+    <thead><tr><th scope="col">Item</th><th scope="col">Size</th><th scope="col" class="text-end">Price</th><th scope="col" class="text-end">Qty</th><th scope="col" class="text-end">Subtotal</th></tr></thead>
+    <tbody>
+      {% for l in order.lines %}<tr><td>{{ l.name }} <span class="ar-inline" lang="ar">{{ l.name_ar }}</span></td><td>{{ l.size }}</td><td class="text-end money">{{ l.unit_price|floatformat:3 }}</td><td class="text-end">{{ l.qty }}</td><td class="text-end money">{{ l.subtotal|floatformat:3 }}</td></tr>{% endfor %}
+    </tbody>
+    <tfoot>
+      <tr><td colspan="4" class="text-end">Delivery</td><td class="text-end money">{{ order.delivery_fee|floatformat:3 }}</td></tr>
+      <tr class="fw-semibold"><td colspan="4" class="text-end">Total (BHD)</td><td class="text-end money">{{ order.total|floatformat:3 }}</td></tr>
+    </tfoot>
+  </table>
+</div>

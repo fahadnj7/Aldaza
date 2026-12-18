@@ -1,0 +1,8 @@
+<ol class="progress-steps list-unstyled d-flex mb-4" aria-label="Order progress">
+  {% with s=order.status %}
+  <li class="{% if s != 'cancelled' %}done{% endif %}">Placed</li>
+  <li class="{% if s == 'confirmed' or s == 'packed' or s == 'delivered' %}done{% elif s == 'new' %}current{% endif %}">Confirmed</li>
+  <li class="{% if s == 'packed' or s == 'delivered' %}done{% elif s == 'confirmed' %}current{% endif %}">Packed</li>
+  <li class="{% if s == 'delivered' %}done{% elif s == 'packed' %}current{% endif %}">{% if order.fulfilment == 'pickup' %}Picked up{% else %}Delivered{% endif %}</li>
+  {% endwith %}
+</ol>

@@ -1,0 +1,16 @@
+<div class="table-responsive panel">
+  <table class="table table-hover align-middle mb-0">
+    <thead><tr><th scope="col">Order</th><th scope="col">Customer</th><th scope="col">Channel</th><th scope="col">Items</th><th scope="col" class="text-end">Total</th><th scope="col">Status</th><th scope="col">Payment</th></tr></thead>
+    <tbody>{% for o in rows %}
+      <tr>
+        <td><a class="mono fw-semibold" href="{% url 'order_detail' o.pk %}">{{ o.reference }}</a><div class="small text-muted">{{ o.created_at|date:"j M, H:i" }}</div></td>
+        <td>{{ o.customer.name }}<div class="small text-muted mono">{{ o.customer.phone }}</div></td>
+        <td><span class="chan chan-{{ o.channel }}"><i class="bi {% if o.channel == 'instagram' %}bi-instagram{% elif o.channel == 'whatsapp' %}bi-whatsapp{% elif o.channel == 'website' %}bi-globe2{% else %}bi-shop{% endif %}" aria-hidden="true"></i> {{ o.get_channel_display }}</span></td>
+        <td class="small">{% for l in o.lines|slice:":2" %}{{ l.qty }}× {{ l.name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if o.lines|length > 2 %} +{{ o.lines|length|add:"-2" }}{% endif %}</td>
+        <td class="text-end money">{{ o.total|floatformat:3 }}</td>
+        <td>{% include "shop/_status.html" with status=o.status label=o.get_status_display %}</td>
+        <td>{% if o.status == "cancelled" %}<span class="text-muted small">n/a</span>{% else %}{% include "shop/_status.html" with status=o.payment.status label=o.payment.get_status_display %}{% endif %}</td>
+      </tr>
+    {% endfor %}</tbody>
+  </table>
+</div>

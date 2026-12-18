@@ -1,0 +1,60 @@
+{% extends "shop/base.html" %}
+{% block title %}Production | Al Daza Studio{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+  <div><h1 class="page-title mb-1">Production</h1><p class="text-muted mb-0">Check the oils before you blend, then record the batch. Materials go down, bottles go up.</p></div>
+  <a class="btn btn-outline-dark" href="{% url 'studio_materials' %}">Materials</a>
+</div>
+<div class="row g-4">
+  <div class="col-lg-5">
+    <form method="get" class="panel p-4" novalidate>
+      <h2 class="form-section">Plan a batch</h2>
+      {% include "shop/_form_errors.html" %}
+      {% include "shop/_field.html" with field=form.sku %}
+      {% include "shop/_field.html" with field=form.quantity %}
+      <button class="btn btn-dark w-100" type="submit">Check materials</button>
+    </form>
+  </div>
+  <div class="col-lg-7">
+    {% if plan %}
+    <div class="panel p-4 {% if can_make %}plan-ok{% else %}plan-short{% endif %}">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+        <div><h2 class="h5 mb-1">{{ form.cleaned_data.quantity }} × {{ product.name }} {{ variant.display }}</h2>
+          <p class="small text-muted mb-0">{{ variant.stock }} in stock now, {{ variant.stock|add:form.cleaned_data.quantity }} after this batch. Material cost {{ plan_cost|floatformat:3 }} BHD.</p></div>
+        {% if can_make %}<span class="badge status status-ok fs-6">Enough of everything</span>{% else %}<span class="badge status status-cancelled fs-6">Short on materials</span>{% endif %}
+      </div>
+      <div class="table-responsive"><table class="table table-sm align-middle mb-3">
+        <thead><tr><th scope="col">Material</th><th scope="col" class="text-end">Needed</th><th scope="col" class="text-end">In stock</th><th scope="col"><span class="visually-hidden">Status</span></th></tr></thead>
+        <tbody>{% for r in plan %}<tr {% if not r.enough %}class="row-alert"{% endif %}>
+          <td>{{ r.material.name }}</td><td class="text-end money">{{ r.needed }} {{ r.material.unit }}</td><td class="text-end money">{{ r.material.stock }} {{ r.material.unit }}</td>
+          <td>{% if r.enough %}<i class="bi bi-check-circle-fill text-success" aria-label="Enough"></i>{% else %}
+            <form method="post" action="{% url 'studio_material_restock' r.material.pk %}" class="d-flex gap-1 align-items-center">{% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}"><span class="small text-danger text-nowrap">short {{ r.short_by }}</span>
+              <label class="visually-hidden" for="rs-{{ forloop.counter }}">Restock {{ r.material.name }}</label>
+              <input class="form-control form-control-sm" style="max-width:5.5rem" type="number" step="0.01" min="0.01" name="amount" id="rs-{{ forloop.counter }}" value="{{ r.short_by }}">
+              <button class="btn btn-sm btn-outline-dark" type="submit">Restock</button></form>{% endif %}</td>
+        </tr>{% endfor %}</tbody>
+      </table></div>
+      <form method="post">{% csrf_token %}
+        <input type="hidden" name="sku" value="{{ variant.sku }}"><input type="hidden" name="quantity" value="{{ form.cleaned_data.quantity }}">
+        <label class="form-label small" for="b-notes">Notes (optional)</label>
+        <input class="form-control mb-3" id="b-notes" name="notes" maxlength="200" placeholder="e.g. new oud supplier">
+        <button class="btn btn-gold w-100" type="submit" {% if not can_make %}disabled{% endif %}>Make the batch</button>
+      </form>
+    </div>
+    {% else %}
+    <div class="empty-state h-100 d-flex flex-column justify-content-center"><i class="bi bi-droplet-half" aria-hidden="true"></i><p class="mb-0">Choose a product and how many bottles. You'll see exactly how much of each oil it needs, and whether you have enough.</p></div>
+    {% endif %}
+  </div>
+</div>
+
+<section class="mt-5" aria-labelledby="b-t">
+  <h2 id="b-t" class="section-title">Recent batches</h2>
+  {% if batches %}<div class="table-responsive panel"><table class="table align-middle mb-0">
+    <thead><tr><th scope="col">Batch</th><th scope="col">Made</th><th scope="col">Product</th><th scope="col" class="text-end">Bottles</th><th scope="col">Materials used</th><th scope="col" class="text-end">Cost / bottle</th></tr></thead>
+    <tbody>{% for b in batches %}<tr><td class="mono">{{ b.reference }}</td><td class="small">{{ b.created_at|date:"j M Y" }}<div class="text-muted">{{ b.made_by }}</div></td><td>{{ b.product_name }} <span class="small text-muted">{{ b.size }}</span></td><td class="text-end">{{ b.quantity }}</td>
+      <td class="small">{% for m in b.materials_used|slice:":3" %}{{ m.amount|floatformat:0 }} {{ m.unit }} {{ m.name|lower }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if b.materials_used|length > 3 %} +{{ b.materials_used|length|add:"-3" }}{% endif %}</td>
+      <td class="text-end money">{{ b.cost_per_unit|floatformat:3 }}</td></tr>{% endfor %}</tbody>
+  </table></div>{% else %}<p class="text-muted">No batches recorded yet.</p>{% endif %}
+</section>
+{% endblock %}

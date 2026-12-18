@@ -1,0 +1,27 @@
+{% extends "shop/base.html" %}
+{% block title %}Shop | Al Daza Perfumes{% endblock %}
+{% block content %}
+<div class="mb-4">
+  <h1 class="page-title mb-1">The collection</h1>
+  <p class="text-muted mb-0">{{ products|length }} scent{{ products|length|pluralize }}{% if note %} with <strong>{{ note }}</strong>{% endif %}.</p>
+</div>
+<nav class="filter-row mb-2" aria-label="Categories">
+  <a class="cat-chip {% if not category %}is-on{% endif %}" href="{% url 'catalogue' %}{% if note %}?note={{ note }}{% endif %}">All</a>
+  {% for key, label in categories %}<a class="cat-chip {% if key == category %}is-on{% endif %}" href="?category={{ key }}{% if note %}&note={{ note }}{% endif %}" {% if key == category %}aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}
+</nav>
+<form method="get" class="d-flex flex-wrap align-items-center gap-2 mb-4">
+  {% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}
+  <label for="note" class="small text-muted">Find by note</label>
+  <select id="note" name="note" class="form-select form-select-sm w-auto" onchange="this.form.submit()">
+    <option value="">Any note</option>
+    {% for n in all_notes %}<option value="{{ n }}" {% if n == note %}selected{% endif %}>{{ n|title }}</option>{% endfor %}
+  </select>
+  <noscript><button class="btn btn-sm btn-dark" type="submit">Filter</button></noscript>
+  {% if note %}<a href="{% url 'catalogue' %}{% if category %}?category={{ category }}{% endif %}" class="small">Clear note</a>{% endif %}
+</form>
+{% if products %}
+<div class="row g-3 g-md-4">{% for p in products %}<div class="col-6 col-md-4 col-lg-3">{% include "shop/_product_card.html" %}</div>{% endfor %}</div>
+{% else %}
+<div class="empty-state"><i class="bi bi-search" aria-hidden="true"></i><p class="mb-2">Nothing matches that filter.</p><a href="{% url 'catalogue' %}">Show everything</a></div>
+{% endif %}
+{% endblock %}

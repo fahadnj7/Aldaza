@@ -1,0 +1,27 @@
+{% extends "shop/base.html" %}
+{% block title %}Materials | Al Daza Studio{% endblock %}
+{% block breadcrumb %}<nav aria-label="breadcrumb" class="mb-3"><ol class="breadcrumb small"><li class="breadcrumb-item"><a href="{% url 'studio_production' %}">Production</a></li><li class="breadcrumb-item active" aria-current="page">Materials</li></ol></nav>{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+  <div><h1 class="page-title mb-1">Materials</h1><p class="text-muted mb-0">Oils, alcohol and bakhoor ingredients. Batches use them up; deliveries top them up.</p></div>
+  <a class="btn btn-dark" href="{% url 'studio_material_new' %}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add material</a>
+</div>
+<div class="table-responsive panel">
+  <table class="table align-middle mb-0">
+    <thead><tr><th scope="col">Material</th><th scope="col" class="text-end">In stock</th><th scope="col" class="text-end">Alert at</th><th scope="col" class="text-end">Cost / unit</th><th scope="col">Supplier</th><th scope="col">Received a delivery?</th></tr></thead>
+    <tbody>{% for m in materials %}
+      <tr {% if m.is_low %}class="row-alert"{% endif %}>
+        <td><a class="fw-semibold" href="{% url 'studio_material_edit' m.pk %}">{{ m.name }}</a> {% if m.name_ar %}<span class="ar-inline" lang="ar">{{ m.name_ar }}</span>{% endif %}</td>
+        <td class="text-end money">{{ m.stock|floatformat:0 }} {{ m.unit }}{% if m.is_low %} <span class="badge status status-low">Low</span>{% endif %}</td>
+        <td class="text-end money small">{{ m.low_stock_at|floatformat:0 }} {{ m.unit }}</td>
+        <td class="text-end money small">{{ m.cost_per_unit|floatformat:3 }}</td>
+        <td class="small">{{ m.supplier|default:"–" }}</td>
+        <td><form method="post" action="{% url 'studio_material_restock' m.pk %}" class="d-flex gap-1">{% csrf_token %}
+          <label class="visually-hidden" for="r-{{ m.pk }}">Amount of {{ m.name }} received</label>
+          <input class="form-control form-control-sm" style="max-width:6.5rem" type="number" step="0.01" min="0.01" name="amount" id="r-{{ m.pk }}" placeholder="+ {{ m.unit }}">
+          <button class="btn btn-sm btn-outline-dark" type="submit">Add</button></form></td>
+      </tr>
+    {% endfor %}</tbody>
+  </table>
+</div>
+{% endblock %}

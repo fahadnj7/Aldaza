@@ -1,0 +1,58 @@
+{% extends "shop/base.html" %}
+{% load humanize %}
+{% block title %}Today | Al Daza Studio{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+  <div><p class="eyebrow mb-1">Studio</p><h1 class="page-title mb-0">{{ today|date:"l j F" }}</h1></div>
+  <form method="get" action="{% url 'studio_customer' %}" class="d-flex gap-2" role="search">
+    <label class="visually-hidden" for="ph">Customer phone</label>
+    <input class="form-control" id="ph" name="phone" placeholder="Look up a phone number" inputmode="tel">
+    <button class="btn btn-dark" type="submit">Find</button>
+  </form>
+</div>
+
+<div class="row g-3 mb-5">
+  <div class="col-6 col-lg-3"><a class="stat h-100 {% if by_status.new %}stat-attn{% endif %}" href="{% url 'studio_orders' %}?status=new"><p class="stat-label">New orders to confirm</p><p class="stat-value">{{ by_status.new }}</p></a></div>
+  <div class="col-6 col-lg-3"><a class="stat h-100" href="{% url 'studio_orders' %}?status=confirmed"><p class="stat-label">To pack · to deliver</p><p class="stat-value">{{ by_status.confirmed }} · {{ by_status.packed }}</p></a></div>
+  <div class="col-6 col-lg-3"><a class="stat h-100 {% if unpaid_count %}stat-alert{% endif %}" href="{% url 'studio_orders' %}?status=unpaid"><p class="stat-label">Awaiting BenefitPay / transfer ({{ unpaid_count }})</p><p class="stat-value">{{ unpaid_total|floatformat:3|intcomma }} <span>BHD</span></p></a></div>
+  <div class="col-6 col-lg-3"><div class="stat h-100"><p class="stat-label">Delivered this month</p><p class="stat-value">{{ sales|floatformat:3|intcomma }} <span>BHD</span></p></div></div>
+</div>
+
+<div class="row g-4">
+  <section class="col-lg-6" aria-labelledby="new-t">
+    <h2 id="new-t" class="section-title">New orders</h2>
+    {% if new_orders %}<ul class="list-group list-flush-panel">{% for o in new_orders %}
+      <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
+        <div><a class="mono fw-semibold" href="{% url 'order_detail' o.pk %}">{{ o.reference }}</a> <span class="chan chan-{{ o.channel }}">{{ o.get_channel_display }}</span><div class="small text-muted">{{ o.customer.name }} · {{ o.item_count }} item{{ o.item_count|pluralize }} · {{ o.total|floatformat:3 }} BHD</div></div>
+        <form method="post" action="{% url 'studio_order_action' o.pk 'confirm' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button class="btn btn-sm btn-dark" type="submit">Confirm</button></form>
+      </li>{% endfor %}</ul>
+    {% else %}<div class="empty-state compact"><p class="mb-0">No new orders.</p></div>{% endif %}
+  </section>
+  <section class="col-lg-6" aria-labelledby="unp-t">
+    <h2 id="unp-t" class="section-title">Waiting for BenefitPay / transfer</h2>
+    {% if unpaid %}<ul class="list-group list-flush-panel">{% for o in unpaid %}
+      <li class="list-group-item d-flex justify-content-between align-items-center gap-2 {% if o.age_days >= 3 %}row-alert{% endif %}">
+        <div><a class="mono fw-semibold" href="{% url 'order_detail' o.pk %}">{{ o.reference }}</a> <span class="small">{{ o.customer.name }}</span><div class="small text-muted">{{ o.payment.get_method_display }} · {% if o.age_days == 0 %}today{% else %}{{ o.age_days }} day{{ o.age_days|pluralize }} ago{% endif %}</div></div>
+        <span class="money fw-semibold">{{ o.total|floatformat:3 }}</span>
+      </li>{% endfor %}</ul>
+    {% else %}<div class="empty-state compact"><p class="mb-0">No payments outstanding.</p></div>{% endif %}
+  </section>
+  <section class="col-lg-6" aria-labelledby="pk-t">
+    <h2 id="pk-t" class="section-title">To pack</h2>
+    {% if to_pack %}<ul class="list-group list-flush-panel">{% for o in to_pack %}
+      <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
+        <div><a class="mono fw-semibold" href="{% url 'order_detail' o.pk %}">{{ o.reference }}</a><div class="small text-muted">{% for l in o.lines %}{{ l.qty }}× {{ l.name }} {{ l.size }}{% if not forloop.last %}, {% endif %}{% endfor %}</div></div>
+        <form method="post" action="{% url 'studio_order_action' o.pk 'pack' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button class="btn btn-sm btn-outline-dark" type="submit">Packed</button></form>
+      </li>{% endfor %}</ul>
+    {% else %}<div class="empty-state compact"><p class="mb-0">Nothing to pack.</p></div>{% endif %}
+  </section>
+  <section class="col-lg-6" aria-labelledby="ls-t">
+    <h2 id="ls-t" class="section-title">Running low</h2>
+    {% if low_stock or low_materials %}<ul class="list-group list-flush-panel">
+      {% for p, v in low_stock %}<li class="list-group-item d-flex justify-content-between align-items-center gap-2"><div><a href="{% url 'studio_product_edit' p.pk %}">{{ p.name }}</a> <span class="small text-muted">{{ v.display }}</span></div>
+        <span class="d-flex align-items-center gap-2">{% if v.sold_out %}<span class="badge status status-cancelled">Sold out</span>{% else %}<span class="badge status status-low">{{ v.stock }} left</span>{% endif %}<a class="btn btn-sm btn-outline-dark" href="{% url 'studio_production' %}?sku={{ v.sku }}&quantity=20">Make</a></span></li>{% endfor %}
+      {% for m in low_materials %}<li class="list-group-item d-flex justify-content-between align-items-center gap-2"><div><a href="{% url 'studio_materials' %}">{{ m.name }}</a> <span class="small text-muted">material</span></div><span class="badge status status-low">{{ m.stock|floatformat:0 }} {{ m.unit }} left</span></li>{% endfor %}
+    </ul>{% else %}<div class="empty-state compact"><p class="mb-0">Stock is healthy.</p></div>{% endif %}
+  </section>
+</div>
+{% endblock %}
