@@ -2,7 +2,7 @@
 
 A web application for **Al Daza Perfumes** (الدزة للعطور والبخور), a Bahraini business that blends its own perfumes and bakhoor and sells them through Instagram, WhatsApp and online.
 
-Built by Fahad Mubarak Alghenaim (202402283) with **Django 5.2 LTS**, **MongoDB** (via the official `django-mongodb-backend`) and **Bootstrap 5.3**. for IT7405.
+Built by Fahad Mubarak Alghenaim (202402283) with **Django 5.2 LTS**, **MongoDB** (via the official `django-mongodb-backend`) and **Bootstrap 5.3**, for IT7405.
 
 ## Functionalities
 
@@ -43,7 +43,8 @@ The ten products, their prices and photos are real. Fragrance notes, recipes, st
 mongosh "mongodb://localhost:27017/aldaza_db" mongo_scripts/01_crud_operations.js
 mongosh "mongodb://localhost:27017/aldaza_db" mongo_scripts/02_indexes_and_explain.js
 ```
-The second script creates the indexes on `customer.phone`, `payment.status` and `all_notes`.
+
+The indexes on `customer.phone` and `payment.status` are created by `python manage.py migrate` (migration `0002`). The second script runs the explain() comparisons and creates the multikey index on `all_notes`.
 
 ## Project structure
 
@@ -69,4 +70,5 @@ python manage.py makemigrations admin auth contenttypes
 python manage.py makemigrations shop
 python manage.py migrate
 ```
+
 The migration files are included, so only `migrate` is needed to run the project.
