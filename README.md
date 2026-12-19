@@ -1,4 +1,4 @@
-# Al Daza Perfumes: shop and studio
+# Al Daza Perfumes: "An order, stock and production system for a Bahraini perfume business.
 
 A web application for **Al Daza Perfumes** (الدزة للعطور والبخور), a Bahraini business that blends its own perfumes and bakhoor and sells them through Instagram, WhatsApp and online.
 
