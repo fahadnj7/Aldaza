@@ -44,7 +44,7 @@ mongosh "mongodb://localhost:27017/aldaza_db" mongo_scripts/01_crud_operations.j
 mongosh "mongodb://localhost:27017/aldaza_db" mongo_scripts/02_indexes_and_explain.js
 ```
 
-The indexes on `customer.phone` and `payment.status` are created by `python manage.py migrate` (migration `0002`). The second script runs the explain() comparisons and creates the multikey index on `all_notes`.
+The second script creates the indexes on `customer.phone`, `payment.status` and `all_notes`. It runs explain("executionStats") on the two order queries before and after their indexes are created.
 
 ## Project structure
 
