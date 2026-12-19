@@ -319,7 +319,8 @@ def studio_order_new(request):
                 last = history[0]
                 initial.update(name=last.customer.name, area=last.customer.area,
                                address=last.customer.address, channel=last.channel)
-            form = StaffOrderForm(initial=initial)
+            if request.method != "POST":
+                form = StaffOrderForm(initial=initial)
 
     if request.method == "POST" and form.is_valid() and formset.is_valid():
         d = form.cleaned_data
